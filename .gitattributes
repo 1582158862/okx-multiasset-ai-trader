@@ -1,0 +1,17 @@
+# Normalize line endings: text files use LF in the repo, checked out natively.
+* text=auto eol=lf
+
+# Windows batch scripts must keep CRLF to run correctly in cmd.exe.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files — never normalize.
+*.db binary
+*.sqlite binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,21 @@
+# Runtime dependencies (mirrors pyproject.toml). Install with:
+#   python -m venv .venv && .venv\Scripts\activate  (Windows)
+#   pip install -r requirements.txt
+ccxt>=4.0.0
+pandas>=2.0.0
+numpy>=1.26.0
+openai>=1.0.0
+langgraph>=0.2.0
+json-repair>=0.25.0
+transformers>=4.40.0
+torch>=2.0.0
+fredapi>=0.5.0
+httpx>=0.25.0
+feedparser>=6.0.0
+apscheduler>=3.10.0
+matplotlib>=3.7.0
+flask>=3.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+python-dotenv>=1.0.0
+typing_extensions>=4.8.0

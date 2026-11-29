@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quant Trading Terminal v2.0</title>
+<style>
+:root{--bg:#0a0e14;--bg-card:#131722;--bg-hover:#1c2030;--border:#2a2e39;--text:#d1d4dc;--dim:#787b86;--accent:#2962ff;--green:#089981;--red:#f23645;--yellow:#f0b90b;--purple:#a855f7;--orange:#ff9800;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'SF Mono','JetBrains Mono','Consolas',monospace;font-size:13px;}
+.app{max-width:1600px;margin:0 auto;padding:8px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 16px;margin-bottom:8px;}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.logo{font-size:16px;font-weight:700;color:var(--accent);}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--green);box-shadow:0 0 6px var(--green);}
+.btn{background:var(--bg-hover);border:1px solid var(--border);color:var(--text);padding:4px 12px;border-radius:4px;cursor:pointer;font-size:11px;font-family:inherit;}
+.btn:hover{background:var(--border);}
+.btn-a{background:var(--accent);border-color:var(--accent);color:#fff;}
+.summary{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-bottom:8px;}
+.scard{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:10px 12px;}
+.scard .l{font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:4px;}
+.scard .v{font-size:20px;font-weight:700;}
+.scard .s{font-size:10px;color:var(--dim);margin-top:2px;}
+.g{color:var(--green);}.r{color:var(--red);}
+.main{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px;}
+.panel{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);}
+.pt{font-size:12px;font-weight:600;}
+.pb{padding:8px;}
+.agrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;}
+.acard{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px 6px;cursor:pointer;transition:all .1s;position:relative;}
+.acard:hover{background:var(--bg-hover);}
+.acard.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--bg-hover);}
+.acard.hold{border-left:3px solid var(--green);}
+.acard.watch{border-left:3px solid var(--orange);}
+.acard.idle{opacity:0.5;}
+.an{font-weight:600;font-size:12px;}.as{font-size:9px;color:var(--dim);}
+.ap{font-size:14px;font-weight:700;margin-top:4px;}
+.asig{display:flex;gap:4px;margin-top:4px;}
+.bg{padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;}
+.bl{background:rgba(8,153,129,0.2);color:var(--green);}.bs{background:rgba(242,54,69,0.2);color:var(--red);}.bh{background:rgba(120,123,134,0.2);color:var(--dim);}.bw{background:rgba(255,152,0,0.15);color:var(--orange);}
+.ad{font-size:10px;color:var(--dim);margin-top:2px;}
+.si{position:absolute;top:4px;right:4px;width:14px;height:14px;border-radius:3px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.sio{background:var(--green);color:#fff;}.sif{background:var(--border);color:var(--dim);}
+.cinfo{display:flex;gap:14px;padding:4px 8px;font-size:11px;flex-wrap:wrap;}
+.cinfo span{color:var(--dim);}.cinfo b{color:var(--text);}
+.cwrap{position:relative;height:360px;}
+#priceChart{width:100%;height:100%;display:block;}
+.llm{font-size:12px;line-height:1.7;min-height:360px;overflow-y:auto;max-height:500px;}
+.ls{margin-bottom:14px;}
+.lt{font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:6px;}
+.lr{background:var(--bg);border-radius:4px;padding:10px;border-left:3px solid var(--purple);font-size:12px;line-height:1.8;}
+.lpts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+.lp{background:var(--bg);padding:8px;border-radius:4px;text-align:center;}
+.lp .ll{font-size:9px;color:var(--dim);}.lp .lv{font-size:15px;font-weight:700;margin-top:4px;}
+.lp .le{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.4;}
+.lc{display:flex;align-items:center;gap:8px;}
+.cb{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.cf{height:100%;border-radius:3px;}
+.lrisk{color:var(--red);font-size:11px;margin-top:4px;line-height:1.6;}
+.lopp{color:var(--green);font-size:11px;margin-top:4px;line-height:1.6;}
+.pgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;}
+.ps{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:8px;min-height:80px;display:flex;flex-direction:column;justify-content:center;}
+.ps.occ{border-color:var(--green);}.ps.free{border-style:dashed;opacity:0.4;}
+.rlist{padding:8px 12px;}
+.ri{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px;}
+.ri:last-child{border-bottom:none;}
+@media(max-width:1200px){.summary{grid-template-columns:repeat(5,1fr);}.agrid{grid-template-columns:repeat(4,1fr);}.main{grid-template-columns:1fr;}.pgrid{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="logo">QUANT TERMINAL v2.0</span>
+    <span style="font-size:11px;color:var(--dim)"><span class="dot"></span> 策略运行中 | 风险: 正常</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;font-size:11px;color:var(--dim);">
+    <span id="updateTime">--:--:--</span>
+    <button class="btn btn-a" onclick="manualRefresh()">刷新</button>
+  </div>
+</div>
+<div class="summary">
+  <div class="scard"><div class="l">总盈亏</div><div class="v g" id="sPnl">+0.00</div><div class="s" id="sPnlS">已实现+浮动</div></div>
+  <div class="scard"><div class="l">胜率</div><div class="v" id="sWin">--</div><div class="s" id="sWinS">按平仓计</div></div>
+  <div class="scard"><div class="l">盈亏比</div><div class="v" id="sPL">--</div><div class="s">均盈/均亏</div></div>
+  <div class="scard"><div class="l">仓位</div><div class="v" id="sPos">0/6</div><div class="s" id="sPosS">空闲</div></div>
+  <div class="scard"><div class="l">净值</div><div class="v" id="sEq">--</div><div class="s">USDT</div></div>
+  <div class="scard"><div class="l">最大回撤</div><div class="v r" id="sDd">--</div><div class="s">累计净值曲线</div></div>
+  <div class="scard"><div class="l">当日收益</div><div class="v" id="sDaily">--</div><div class="s" id="sDailyS">0点起</div></div>
+  <div class="scard"><div class="l">夏普比率</div><div class="v" id="sSharpe">--</div><div class="s" id="sSharpeS">逐笔收益</div></div>
+  <div class="scard"><div class="l">多空偏向</div><div class="v" id="sBias">中性</div><div class="s" id="sExp">暴露 0%</div></div>
+</div>
+<div class="panel" style="margin-bottom:8px;">
+  <div class="ph"><span class="pt">标的资产 (11)</span><span style="font-size:10px;color:var(--dim)" id="agTime">--</span></div>
+  <div class="agrid" id="agrid"></div>
+</div>
+<div class="main">
+  <div class="panel">
+    <div class="ph"><span class="pt" id="cTitle">价格走势</span><span style="font-size:10px;color:var(--dim)">1H · 100根</span></div>
+    <div class="cinfo" id="cInfo"></div>
+    <div class="pb" style="padding:0;"><div class="cwrap"><canvas id="priceChart"></canvas></div></div>
+  </div>
+  <div class="panel">
+    <div class="ph"><span class="pt">LLM 策略分析</span></div>
+    <div class="pb llm" id="llmPanel"><div style="color:var(--dim);text-align:center;padding:40px;">选择标的查看分析</div></div>
+  </div>
+</div>
+<div class="panel" style="margin-bottom:8px;">
+  <div class="ph"><span class="pt">组合仓位 (6槽位)</span><span style="font-size:10px;color:var(--dim)" id="posSum">0/6</span></div>
+  <div class="pgrid" id="pgrid"></div>
+</div>
+<div class="panel">
+  <div class="ph"><span class="pt">分析报告</span><span style="font-size:10px;color:var(--dim)">最近10份</span></div>
+  <div class="rlist" id="rlist"></div>
+</div>
+</div>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

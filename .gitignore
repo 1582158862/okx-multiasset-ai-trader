@@ -1,0 +1,41 @@
+# ── Secrets / local config ──
+.env
+.env.*
+!.env.example
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# ── Runtime data (never commit personal trades / positions / state) ──
+data/*.json
+data/*.db
+data/*.sqlite
+data/*.html
+data/*.txt
+data/state_archive_*/
+data/finbert_model/
+!data/.gitkeep
+
+# ── Logs & generated reports ──
+logs/
+reports/
+!logs/.gitkeep
+!reports/.gitkeep
+
+# ── OS / editor ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+.claude/

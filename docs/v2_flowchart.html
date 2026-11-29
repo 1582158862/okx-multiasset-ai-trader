@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTC/Gold Weekly v2.0 — 交易系统流程图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', system-ui, sans-serif; padding: 40px; }
+  h1 { color: #58a6ff; font-size: 22px; margin-bottom: 8px; }
+  .subtitle { color: #8b949e; font-size: 13px; margin-bottom: 30px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .phase { margin-bottom: 40px; }
+  .phase-title { color: #f0883e; font-size: 16px; font-weight: 700; margin-bottom: 16px; padding-bottom: 6px; border-bottom: 1px solid #30363d; display: flex; align-items: center; gap: 8px; }
+  .phase-title .icon { font-size: 20px; }
+  .flow { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; width: 100%; }
+  .box { border-radius: 10px; padding: 14px 20px; text-align: center; min-width: 160px; max-width: 260px; font-size: 13px; line-height: 1.5; position: relative; }
+  .box .label { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .box .desc { font-size: 11px; color: #8b949e; }
+  .blue { background: #0d2847; border: 1px solid #1f4480; color: #79c0ff; }
+  .green { background: #0d2f1e; border: 1px solid #1a6e3f; color: #56d364; }
+  .red { background: #3a0d0d; border: 1px solid #8b2020; color: #f85149; }
+  .yellow { background: #3a2f0d; border: 1px solid #8b6920; color: #e3b341; }
+  .purple { background: #2a0d3a; border: 1px solid #6b2d8b; color: #d2a8ff; }
+  .gray { background: #1c1f24; border: 1px solid #30363d; color: #8b949e; }
+  .arrow { color: #484f58; font-size: 22px; line-height: 1; }
+  .arrow-down { text-align: center; }
+  .arrow-right { display: flex; align-items: center; }
+  .decision { border-radius: 50%; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; text-align: center; }
+  .decision.yellow { border-radius: 50%; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+  .badge-token { background: #1f4480; color: #79c0ff; }
+  .badge-auto { background: #1a6e3f; color: #56d364; }
+  .badge-zero { background: #6b2d8b; color: #d2a8ff; }
+  .note { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #8b949e; margin-top: 12px; max-width: 600px; }
+  .note b { color: #c9d1d9; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; font-size: 11px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>BTC/Gold Weekly v2.0 — 交易系统流程图</h1>
+  <p class="subtitle">11固定交易对 · 周五分析+7×24条件监控 · 自动下单 · FinBERT零token新闻</p>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#0d2847;border:1px solid #1f4480"></div>数据/输入</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0d2f1e;border:1px solid #1a6e3f"></div>自动执行</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3a0d0d;border:1px solid #8b2020"></div>风控/止损</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3a2f0d;border:1px solid #8b6920"></div>LLM分析</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#2a0d3a;border:1px solid #6b2d8b"></div>零token/本地</div>
+  </div>
+
+  <!-- ===== PHASE 1: 周度分析 ===== -->
+  <div class="phase">
+    <div class="phase-title"><span class="icon">📅</span> 进程A: 周度分析 (周五 21:00 触发)</div>
+    <div class="flow">
+      <div class="box gray">
+        <div class="label">APScheduler</div>
+        <div class="desc">周五 21:00 自动触发<br>或手动 python -m src.main run</div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="row">
+        <div class="box blue"><div class="label">OKX 行情</div><div class="desc">11个资产日线/小时线<br>200天历史数据</div></div>
+        <div class="box blue"><div class="label">FRED 宏观</div><div class="desc">VIX · DXY · US10Y · Fed Funds</div></div>
+        <div class="box purple"><div class="label">RSS 新闻 <span class="badge badge-zero">0 token</span></div><div class="desc">7源聚合 → feedparser<br>→ FinBERT 情感打分</div></div>
+        <div class="box blue"><div class="label">FOMC 美联储</div><div class="desc">语调分析 (权重降至5-10%)</div></div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box yellow" style="max-width: 700px;">
+        <div class="label">LangGraph 工作流 (并行)</div>
+        <div class="desc" style="text-align: left; margin-top: 8px;">
+          <b>TA Agent</b> → 11资产并行 × 8策略 (趋势/均值回归/动量/量价/波动率/结构/趋势增强/反转)<br>
+          <b>Macro Agent</b> → 4指标统一评估 → RISK_ON / RISK_OFF / NEUTRAL<br>
+          <b>News Agent</b> → FinBERT打分 → |polarity|>0.7 触发LLM深度分析<br>
+          <b>Fed Agent</b> → FOMC语调 (并行)
+        </div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box yellow" style="max-width: 600px;">
+        <div class="label">Fusion Agent (融合排名) <span class="badge badge-token">LLM</span></div>
+        <div class="desc">
+          11资产各自: fused = TA×w + Macro×w + Fed×w + News×0.1<br>
+          按 |fused_score| 排名 → 选 Top 1-3 (非HOLD + confidence≥35)<br>
+          仅对选中资产调用 LLM Judge + Auditor (省token)
+        </div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box red" style="max-width: 600px;">
+        <div class="label">Risk Agent (风控)</div>
+        <div class="desc">
+          200U本金 · 最多3持仓 · 单资产≤40% · 总敞口≤80%<br>
+          止损: ATR×(1.5~5) 动态 · 止盈: 1:2 风险回报比<br>
+          相关性检测: SPY+SOXL 等高相关减仓 · 连亏3周暂停
+        </div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box green" style="max-width: 600px;">
+        <div class="label">Portfolio Agent (输出)</div>
+        <div class="desc">
+          → HTML报告 + Markdown + Telegram通知<br>
+          → 本周反思 (胜率/盈亏/权重调整)<br>
+          → 输出 condition_rules.json (入场/止损/止盈条件)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 分隔 ===== -->
+  <div style="text-align: center; margin: 20px 0 40px;">
+    <div class="arrow" style="font-size: 28px;">↓ ↓ ↓</div>
+    <div class="box gray" style="display: inline-block;">
+      <div class="label">condition_rules.json</div>
+      <div class="desc">入场条件 + 止损 + 止盈 → 传递给监控进程</div>
+    </div>
+    <div class="arrow" style="font-size: 28px;">↓ ↓ ↓</div>
+  </div>
+
+  <!-- ===== PHASE 2: 7x24监控 ===== -->
+  <div class="phase">
+    <div class="phase-title"><span class="icon">🔄</span> 进程B: 7×24 条件监控 (pythonw 后台常驻)</div>
+    <div class="flow">
+      <div class="box gray">
+        <div class="label">Monitor Daemon</div>
+        <div class="desc">开机自启 · 每5分钟循环<br>无窗口后台运行</div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="row">
+        <div class="box blue"><div class="label">轮询 OKX 价格</div><div class="desc">11个资产当前报价</div></div>
+        <div class="box purple"><div class="label">RSS 新闻 <span class="badge badge-zero">0 token</span></div><div class="desc">FinBERT 实时打分<br>超 ±0.7 触发LLM</div></div>
+        <div class="box blue"><div class="label">查询 OKX 持仓</div><div class="desc">当前持仓 + 入场价</div></div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box yellow decision" style="width: auto; border-radius: 10px; height: auto; padding: 16px 24px; max-width: 700px;">
+        <div class="label">条件检查器</div>
+        <div class="desc" style="margin-top: 6px;">
+          ① 入场条件: 价格接近入场点 (±1%) ?<br>
+          ② 止损触发: 持仓价格触及止损线 ?<br>
+          ③ 止盈触发: 持仓价格触及止盈线 ?<br>
+          ④ 追踪止损: 盈利>2%时上移止损线<br>
+          ⑤ 新闻极端: FinBERT polarity > ±0.7 ?
+        </div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="row">
+        <!-- 入场 -->
+        <div class="box green" style="max-width: 200px;">
+          <div class="label">① 入场触发</div>
+          <div class="desc">
+            <span class="badge badge-auto">自动</span> OKX 下单<br>
+            设置止损/止盈<br>
+            → Telegram 通知<br>
+            → 启动LLM重评
+          </div>
+        </div>
+        <!-- 止损/止盈 -->
+        <div class="box red" style="max-width: 200px;">
+          <div class="label">②③ 止损/止盈</div>
+          <div class="desc">
+            <span class="badge badge-auto">自动</span> OKX 平仓<br>
+            → Telegram 通知<br>
+            → 记录盈亏<br>
+            → 重置状态机
+          </div>
+        </div>
+        <!-- 新闻 -->
+        <div class="box yellow" style="max-width: 200px;">
+          <div class="label">⑤ 新闻触发</div>
+          <div class="desc">
+            <span class="badge badge-token">LLM</span> 深度分析<br>
+            判断: 加仓/减仓/不动<br>
+            → Telegram 警报
+          </div>
+        </div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box yellow" style="max-width: 500px;">
+        <div class="label">Trigger Graph (LLM 重评) <span class="badge badge-token">LLM</span></div>
+        <div class="desc">
+          下单后触发 → TA(单资产) → Fusion → Risk → Portfolio<br>
+          重新评估: 止损调整 · 加仓/减仓机会 · 下次条件<br>
+          输出新 condition_rules → 更新监控
+        </div>
+      </div>
+      <div class="arrow arrow-down">↓</div>
+      <div class="box gray" style="max-width: 500px;">
+        <div class="label">状态持久化</div>
+        <div class="desc">
+          monitor_state.json (状态机) · signals.db (信号记录)<br>
+          decision_journal.db (LLM决策日志)<br>
+          心跳日志: 每30分钟 · 崩溃自动重启
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 数据流总结 ===== -->
+  <div class="phase">
+    <div class="phase-title"><span class="icon">📊</span> 数据流与Token消耗</div>
+    <div class="row" style="gap: 20px;">
+      <div class="box purple" style="max-width: 220px;">
+        <div class="label">FinBERT (本地)</div>
+        <div class="desc">每5分钟新闻打分<br><b>0 token</b><br>模型~500MB, CPU推理</div>
+      </div>
+      <div class="box yellow" style="max-width: 220px;">
+        <div class="label">LLM Judge+Auditor</div>
+        <div class="desc">仅选中1-3资产<br>+ 触发时重评<br>预估每周50-100次调用</div>
+      </div>
+      <div class="box green" style="max-width: 220px;">
+        <div class="label">OKX 自动交易</div>
+        <div class="desc">模拟盘 → 实盘<br>市价单 + 止损/止盈<br>ccxt SDK</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>关键设计：</b><br>
+    • LLM 只在两个时刻触发：①周五全量分析(选中资产) ②条件触发后重评。日常监控零token。<br>
+    • FinBERT 处理所有新闻情感，只在极端情绪(±0.7)时才唤醒LLM。<br>
+    • 交易状态从 OKX API 实时查询，不依赖本地状态，崩溃恢复后自动同步。<br>
+    • 相关性风控：SPY+SOXL、COIN+BTC 等高相关对会被检测并降低总敞口。
+  </div>
+</div>
+</body>
+</html>

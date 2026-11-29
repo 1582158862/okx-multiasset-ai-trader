@@ -1,0 +1,50 @@
+[project]
+name = "okx-multiasset-ai-trader"
+version = "2.0.0"
+description = "Multi-asset AI trading system on OKX perpetuals — weekly LLM analysis, 7x24 condition monitoring, local FinBERT sentiment, and a Flask dashboard."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "okx-multiasset-ai-trader contributors" }]
+dependencies = [
+    # Exchange / market data
+    "ccxt>=4.0.0",
+    "pandas>=2.0.0",
+    "numpy>=1.26.0",
+    # LLM agents and workflow graph
+    "openai>=1.0.0",
+    "langgraph>=0.2.0",
+    "json-repair>=0.25.0",
+    # Local zero-cost sentiment model (pulls in torch/transformers)
+    "transformers>=4.40.0",
+    "torch>=2.0.0",
+    # Macro data and FOMC scraping
+    "fredapi>=0.5.0",
+    "httpx>=0.25.0",
+    "feedparser>=6.0.0",
+    # Scheduling
+    "apscheduler>=3.10.0",
+    # Reporting / dashboard
+    "matplotlib>=3.7.0",
+    "flask>=3.0.0",
+    # Config and types
+    "pydantic>=2.0.0",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "typing_extensions>=4.8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+okx-multiasset-ai-trader = "src.main:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["src"]

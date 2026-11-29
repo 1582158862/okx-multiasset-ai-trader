@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{{ report.week }} BTC/XAU 量化分析报告</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;background:#0e1525;color:#d1d5db;line-height:1.6}
+.c{max-width:1100px;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:1.6rem;color:#60a5fa;text-align:center;margin-bottom:.05rem}
+.sub{text-align:center;color:#64748b;font-size:.8rem;margin-bottom:1.2rem}
+.sec{background:#111827;border-radius:12px;padding:1rem 1.2rem;margin:.7rem 0;border:1px solid #1e2d3d}
+.sec h3{font-size:1rem;color:#60a5fa;margin-bottom:.7rem;border-bottom:1px solid #1e2d3d;padding-bottom:.35rem}
+h4{color:#e2e8f0;font-size:.88rem;margin-bottom:.4rem}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.card{background:#1a2332;border-radius:10px;padding:1rem 1.1rem;border-left:4px solid #475569}
+.card.long{border-left-color:#22c55e}.card.short{border-left-color:#ef4444}.card.hold{border-left-color:#6b7280}
+.badge{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.75rem;font-weight:bold;color:#fff}
+.badge.long{background:#16a34a}.badge.short{background:#dc2626}.badge.hold{background:#6b7280}
+.daction{text-align:center;padding:.3rem 0}
+.daction .dsig{font-size:1.5rem;font-weight:800}
+.daction .dsig.long{color:#22c55e}.daction .dsig.short{color:#ef4444}.daction .dsig.hold{color:#eab308}
+.daction .dconf{font-size:.75rem;color:#94a3b8;margin-top:.1rem}
+.meta-r{display:flex;gap:.5rem;margin-top:.5rem;flex-wrap:wrap}
+.mbox{background:#243042;border-radius:8px;padding:.45rem .65rem;flex:1;min-width:100px}
+.mbox .lbl{color:#64748b;font-size:.65rem;letter-spacing:.5px}
+.mbox .val{font-size:.85rem;font-weight:bold;color:#f1f5f9}
+.grid-mini{margin-top:.6rem;background:#0e1525;border-radius:8px;padding:.6rem;font-size:.78rem}
+.grid-mini h4{color:#fbbf24;font-size:.82rem;margin-bottom:.3rem}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem}
+.gd-card{background:#1a2332;border-radius:10px;padding:1rem;border-left:4px solid #fbbf24}
+.gd-card.disabled{border-left-color:#475569;opacity:.6}
+.gd-table{width:100%;font-size:.82rem;margin-top:.3rem;border-collapse:collapse}
+.gd-table td{padding:.3rem 0;border-bottom:1px solid #1e2d3d;vertical-align:top}
+.gd-table td:first-child{color:#64748b;white-space:nowrap}
+.gd-table td:last-child{color:#f1f5f9;font-weight:600}
+.ta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.5rem}
+.ta-card{background:#0e1525;border-radius:8px;padding:.6rem .8rem;border-left:3px solid #475569;transition:all .2s}
+.ta-card.long{border-left-color:#22c55e}.ta-card.short{border-left-color:#ef4444}.ta-card.hold{border-left-color:#eab308}
+.tn{font-size:.78rem;font-weight:700;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center}
+.tn .badge{font-size:.6rem;padding:.06rem .35rem}
+.tt{font-size:.65rem;color:#94a3b8;display:flex;gap:.4rem;margin-top:.25rem}
+.tr{font-size:.72rem;color:#94a3b8;margin-top:.3rem;padding-top:.3rem;border-top:1px dashed #1e2d3d;line-height:1.4}
+.llm-box{background:#0e1525;border-radius:8px;padding:.8rem;margin:.5rem 0}
+.llm-box h4{color:#a78bfa;font-size:.9rem;margin-bottom:.4rem}
+.llm-text{white-space:pre-wrap;line-height:1.8;font-size:.88rem;color:#cbd5e1;background:#111827;border-radius:6px;padding:.7rem}
+.llm-text.en{font-family:"SF Mono",Monaco,Consolas,"Courier New",monospace;font-size:.78rem;max-height:300px;overflow:auto}
+.audit{margin-top:.5rem;padding:.5rem .7rem;background:#1a2332;border-radius:6px;font-size:.88rem}
+.llm-warn{background:#3b2f00;color:#fbbf24;border-radius:6px;padding:.5rem .7rem;font-size:.82rem;margin:.5rem 0}
+.summary{margin-top:.6rem;font-size:.88rem;line-height:1.9;color:#cbd5e1}
+details.toggle{border:1px solid #1e2d3d;border-radius:8px;padding:.5rem .8rem;margin:.5rem 0}
+details.toggle>summary{cursor:pointer;color:#60a5fa;font-weight:600;font-size:.9rem;user-select:none}
+details.toggle>summary:hover{color:#93c5fd}
+details.toggle-sub{margin-top:.5rem}
+details.toggle-sub>summary{cursor:pointer;color:#94a3b8;font-size:.78rem}
+table.w{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.3rem}
+table.w th{color:#60a5fa;padding:.35rem .5rem;border-bottom:2px solid #2a3a4c;text-align:left}
+table.w td{padding:.35rem .5rem;border-bottom:1px solid #1e2d3d}
+table.w td:first-child{color:#d1d5db}
+.w-up{color:#22c55e;font-weight:bold}.w-down{color:#ef4444;font-weight:bold}.w-flat{color:#6b7280}
+.fed-card{background:#0e1525;border-radius:8px;padding:.8rem;margin:.5rem 0;border:1px solid #1e2d3d}
+.fed-card p{margin:.3rem 0;font-size:.88rem}
+.pct{background:#1a2332;border-radius:8px;padding:.5rem .8rem;text-align:center}
+.pct .n{font-size:1.5rem;font-weight:bold;color:#f1f5f9}
+.pct .l{color:#64748b;font-size:.65rem}
+.gn{color:#22c55e}.rd{color:#ef4444}.yl{color:#eab308}
+footer{text-align:center;color:#4b5563;font-size:.7rem;padding:1.5rem 0 .8rem}
+</style>
+</head>
+<body>
+<div class="c">
+
+<h1>{{ report.week }} BTC/XAU 量化分析报告</h1>
+<p class="sub">{{ report.analysis_date }} | 账户余额: {{ "%.2f"|format(report.account_balance) }}U</p>
+
+{# ============================ 1. DIRECTION ============================ #}
+<div class="sec">
+<h3>&sect;1 交易方向</h3>
+<div class="dgrid">
+  {% set b = report.btc %}
+  {% set x = report.xauusd %}
+
+  {# BTC card #}
+  <div class="card {{ b.signal|lower }}">
+    <h4 style="text-align:center;color:#60a5fa;margin:.4rem 0 .5rem">BTC</h4>
+    <div class="daction">
+      <div class="dsig {{ b.signal|lower }}">{{ b.signal }}</div>
+      <div class="dconf">信心 {{ b.confidence }}%</div>
+    </div>
+    <div class="meta-r">
+      <div class="mbox"><span class="lbl">仓位</span><div class="val">{{ b.position_pct }}% ({{ "%.0f"|format(b.position_usd) }}U)</div></div>
+      <div class="mbox"><span class="lbl">现价</span><div class="val">{{ "%.0f"|format(b.current_price) }}</div></div>
+      <div class="mbox"><span class="lbl">止损</span><div class="val">{{ "%.0f"|format(b.stop_loss) if b.stop_loss else '未设置' }}</div></div>
+      <div class="mbox"><span class="lbl">杠杆</span><div class="val">{{ risk_leverage_btc }}x</div></div>
+    </div>
+    {% set btc_risks = b.key_risks or [] %}
+    {% set btc_cats = b.catalysts or [] %}
+    {% if btc_risks %}<p style="margin-top:.5rem;font-size:.74rem;color:#f87171;line-height:1.5"><strong>风险:</strong> {{ btc_risks[:2]|join(' | ') }}</p>{% endif %}
+    {% if btc_cats %}<p style="margin-top:.25rem;font-size:.74rem;color:#34d399;line-height:1.5"><strong>催化剂:</strong> {{ btc_cats[:2]|join(' | ') }}</p>{% endif %}
+
+    {% set btc_g = b.grid_recommendation %}
+    {% if btc_g %}
+    <div class="grid-mini">
+      <h4>网格审核</h4>
+      {% if btc_g.get('enabled') %}
+      <span class="gn" style="font-weight:bold">&#9989; 通过</span>
+      <div style="margin-top:.3rem;font-size:.76rem;color:#cbd5e1;line-height:1.6">
+        <p>区间: {{ "%.0f"|format(btc_g.range_low) }} ~ {{ "%.0f"|format(btc_g.range_high) }}
+          (宽度{{ "%.1f"|format(btc_g.range_width_pct) }}%)</p>
+        <p>层数: {{ btc_g.layers }}层 | 每层: {{ "%.1f"|format(btc_g.per_layer_usd) }}U | 杠杆: {{ btc_g.leverage }}x</p>
+      </div>
+      {% else %}
+      <span class="rd" style="font-weight:bold">&#10060; 未启用</span>
+      <div style="margin-top:.3rem;font-size:.76rem;color:#cbd5e1;line-height:1.6">
+        <p>原因: {{ btc_g.grid_reason_zh|default(btc_g.get('reason','')) }}</p>
+      </div>
+      {% endif %}
+      {% set llm_r = btc_g.get('llm_review') %}
+      {% if llm_r %}
+      <div style="margin-top:.4rem;padding-top:.3rem;border-top:1px solid #1e2d3d;font-size:.72rem;color:#94a3b8;line-height:1.5">
+        <p>审核: Judge {{ llm_r.get('judge_verdict', llm_r.get('verdict', '?')) }} / Auditor {{ llm_r.get('auditor_verdict', '?') }}</p>
+        {% if llm_r.get('reasoning') %}<p>Judge: {{ llm_r.reasoning[:120] }}</p>{% endif %}
+        {% if llm_r.get('auditor_feedback') %}<p>Auditor: {{ llm_r.auditor_feedback[:100] }}</p>{% endif %}
+        {% if llm_r.get('risk_level') %}<p>风险等级: {{ llm_r.risk_level }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {# XAU card #}
+  <div class="card {{ x.signal|lower }}">
+    <h4 style="text-align:center;color:#60a5fa;margin:.4rem 0 .5rem">XAU</h4>
+    <div class="daction">
+      <div class="dsig {{ x.signal|lower }}">{{ x.signal }}</div>
+      <div class="dconf">信心 {{ x.confidence }}%</div>
+    </div>
+    <div class="meta-r">
+      <div class="mbox"><span class="lbl">仓位</span><div class="val">{{ x.position_pct }}% ({{ "%.0f"|format(x.position_usd) }}U)</div></div>
+      <div class="mbox"><span class="lbl">现价</span><div class="val">{{ "%.2f"|format(x.current_price) }}</div></div>
+      <div class="mbox"><span class="lbl">止损</span><div class="val">{{ "%.2f"|format(x.stop_loss) if x.stop_loss else '未设置' }}</div></div>
+      <div class="mbox"><span class="lbl">杠杆</span><div class="val">{{ risk_leverage_xau }}x</div></div>
+    </div>
+    {% set xau_risks = x.key_risks or [] %}
+    {% set xau_cats = x.catalysts or [] %}
+    {% if xau_risks %}<p style="margin-top:.5rem;font-size:.74rem;color:#f87171;line-height:1.5"><strong>风险:</strong> {{ xau_risks[:2]|join(' | ') }}</p>{% endif %}
+    {% if xau_cats %}<p style="margin-top:.25rem;font-size:.74rem;color:#34d399;line-height:1.5"><strong>催化剂:</strong> {{ xau_cats[:2]|join(' | ') }}</p>{% endif %}
+
+    {% set xau_g = x.grid_recommendation %}
+    {% if xau_g %}
+    <div class="grid-mini">
+      <h4>网格审核</h4>
+      {% if xau_g.get('enabled') %}
+      <span class="gn" style="font-weight:bold">&#9989; 通过</span>
+      <div style="margin-top:.3rem;font-size:.76rem;color:#cbd5e1;line-height:1.6">
+        <p>区间: {{ "%.2f"|format(xau_g.range_low) }} ~ {{ "%.2f"|format(xau_g.range_high) }}
+          (宽度{{ "%.1f"|format(xau_g.range_width_pct) }}%)</p>
+        <p>层数: {{ xau_g.layers }}层 | 每层: {{ "%.1f"|format(xau_g.per_layer_usd) }}U | 杠杆: {{ xau_g.leverage }}x</p>
+      </div>
+      {% else %}
+      <span class="rd" style="font-weight:bold">&#10060; 未启用</span>
+      <div style="margin-top:.3rem;font-size:.76rem;color:#cbd5e1;line-height:1.6">
+        <p>原因: {{ xau_g.grid_reason_zh|default(xau_g.get('reason','')) }}</p>
+      </div>
+      {% endif %}
+      {% set llm_r = xau_g.get('llm_review') %}
+      {% if llm_r %}
+      <div style="margin-top:.4rem;padding-top:.3rem;border-top:1px solid #1e2d3d;font-size:.72rem;color:#94a3b8;line-height:1.5">
+        <p>审核: Judge {{ llm_r.get('judge_verdict', llm_r.get('verdict', '?')) }} / Auditor {{ llm_r.get('auditor_verdict', '?') }}</p>
+        {% if llm_r.get('reasoning') %}<p>Judge: {{ llm_r.reasoning[:120] }}</p>{% endif %}
+        {% if llm_r.get('auditor_feedback') %}<p>Auditor: {{ llm_r.auditor_feedback[:100] }}</p>{% endif %}
+        {% if llm_r.get('risk_level') %}<p>风险等级: {{ llm_r.risk_level }}</p>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+</div>
+
+{# ============================ 2. CHARTS ============================ #}
+{% if charts.btc_overview or charts.xau_overview %}
+<div class="sec">
+<h3>&sect;2 价格走势</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+  {% if charts.btc_overview %}<img src="{{ charts.btc_overview }}" style="width:100%" alt="BTC">{% endif %}
+  {% if charts.xau_overview %}<img src="{{ charts.xau_overview }}" style="width:100%" alt="XAU">{% endif %}
+</div>
+</div>
+{% endif %}
+
+{# ============================ 3. LLM + SUMMARY ============================ #}
+<div class="sec">
+<h3>&sect;3 LLM 评测与中文总结</h3>
+
+{# BTC LLM #}
+<details class="toggle">
+  <summary>BTC LLM 评测</summary>
+  {% if b.fusion_details.is_llm %}
+  <div class="llm-box">
+    <h4>Judge LLM 思考过程 <span style="font-size:.72rem;color:#64748b;margin-left:.5rem">(中文翻译)</span></h4>
+    {% if b.fusion_details.llm_reasoning_zh %}
+    <div class="llm-text">{{ b.fusion_details.llm_reasoning_zh }}</div>
+    {% elif b.fusion_details.llm_reasoning %}
+    <div class="llm-text">{{ b.fusion_details.llm_reasoning }}</div>
+    {% endif %}
+    {% if b.fusion_details.llm_reasoning %}
+    <details class="toggle-sub">
+      <summary>查看英文原文</summary>
+      <div class="llm-text en">{{ b.fusion_details.llm_reasoning }}</div>
+    </details>
+    {% endif %}
+  </div>
+  <div class="audit">
+    <strong>Auditor 审核:</strong>
+    {% if b.fusion_details.audit_verdict in ('通过','APPROVE') %}
+    <span class="gn">{{ b.fusion_details.audit_verdict }}</span>
+    {% else %}
+    <span class="rd">{{ b.fusion_details.audit_verdict }}</span>
+    {% endif %}
+    {% if b.fusion_details.audit_feedback %}
+    <br><span style="font-size:.82rem;color:#cbd5e1">反馈: {{ b.fusion_details.audit_feedback }}</span>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="llm-warn">&hearts; LLM未启用: {{ report.llm_warning|default('配置不可用，使用数学公式融合') }}</div>
+  {% endif %}
+  {% if b.chinese_summary %}
+  <div class="summary"><strong>中文总结:</strong>{{ b.chinese_summary | replace('\n\n', '<br><br>') | safe }}</div>
+  {% endif %}
+</details>
+
+{# XAU LLM #}
+<details class="toggle">
+  <summary>XAU LLM 评测</summary>
+  {% if x.fusion_details.is_llm %}
+  <div class="llm-box">
+    <h4>Judge LLM 思考过程 <span style="font-size:.72rem;color:#64748b;margin-left:.5rem">(中文翻译)</span></h4>
+    {% if x.fusion_details.llm_reasoning_zh %}
+    <div class="llm-text">{{ x.fusion_details.llm_reasoning_zh }}</div>
+    {% elif x.fusion_details.llm_reasoning %}
+    <div class="llm-text">{{ x.fusion_details.llm_reasoning }}</div>
+    {% endif %}
+    {% if x.fusion_details.llm_reasoning %}
+    <details class="toggle-sub">
+      <summary>查看英文原文</summary>
+      <div class="llm-text en">{{ x.fusion_details.llm_reasoning }}</div>
+    </details>
+    {% endif %}
+  </div>
+  <div class="audit">
+    <strong>Auditor 审核:</strong>
+    {% if x.fusion_details.audit_verdict in ('通过','APPROVE') %}
+    <span class="gn">{{ x.fusion_details.audit_verdict }}</span>
+    {% else %}
+    <span class="rd">{{ x.fusion_details.audit_verdict }}</span>
+    {% endif %}
+    {% if x.fusion_details.audit_feedback %}
+    <br><span style="font-size:.82rem;color:#cbd5e1">反馈: {{ x.fusion_details.audit_feedback }}</span>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="llm-warn">&hearts; LLM未启用: {{ report.llm_warning|default('配置不可用，使用数学公式融合') }}</div>
+  {% endif %}
+  {% if x.chinese_summary %}
+  <div class="summary"><strong>中文总结:</strong>{{ x.chinese_summary | replace('\n\n', '<br><br>') | safe }}</div>
+  {% endif %}
+</details>
+</div>
+
+{# ============================ 4. TA DETAILS ============================ #}
+<div class="sec">
+<details class="toggle">
+  <summary>&sect;4 技术分析详情</summary>
+  <div style="margin-top:.5rem">
+    <h4 style="color:#e2e8f0">BTC &mdash; 8子策略</h4>
+    <div class="ta-grid">
+      {% for d in b.ta_details or [] %}
+      <div class="ta-card {{ d.get('signal','HOLD')|lower }}">
+        <div class="tn"><span>{{ d.get('strategy_name','?') }}</span><span class="badge {{ d.get('signal','HOLD')|lower }}">{{ d.get('signal') }}</span></div>
+        <div class="tt"><span>{{ d.get('confidence',0) }}%</span></div>
+        {% if d.get('reasoning') %}<div class="tr">{{ d.get('reasoning')[:160] }}...</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <h4 style="color:#e2e8f0;margin-top:1rem">XAU &mdash; 8子策略</h4>
+    <div class="ta-grid">
+      {% for d in x.ta_details or [] %}
+      <div class="ta-card {{ d.get('signal','HOLD')|lower }}">
+        <div class="tn"><span>{{ d.get('strategy_name','?') }}</span><span class="badge {{ d.get('signal','HOLD')|lower }}">{{ d.get('signal') }}</span></div>
+        <div class="tt"><span>{{ d.get('confidence',0) }}%</span></div>
+        {% if d.get('reasoning') %}<div class="tr">{{ d.get('reasoning')[:160] }}...</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</details>
+</div>
+
+{# ============================ 5. MACRO + FED ============================ #}
+{% if report.macro_details %}
+<div class="sec">
+<details class="toggle">
+  <summary>&sect;5 宏观与美联储</summary>
+
+  {# Macro indicators table #}
+  <table>
+  <thead><tr><th>指标</th><th>当前值</th><th>状态</th><th>BTC</th><th>XAU</th></tr></thead>
+  <tbody>
+  {% for d in report.macro_details %}
+  <tr>
+    <td>{{ d.get('indicator','?') }}</td>
+    {% if d.get('current') is number %}
+    <td>{{ "%.2f"|format(d.current) }}</td>
+    {% else %}
+    <td>{{ d.get('current','?') }}</td>
+    {% endif %}
+    <td>{{ d.get('regime','?') }}</td>
+    <td class="{{ 'gn' if d.get('impact_btc',0)>0 else 'rd' if d.get('impact_btc',0)<0 else 'yl' }}">{{ '+利多' if d.get('impact_btc',0)>0 else '-利空' if d.get('impact_btc',0)<0 else '中性' }}</td>
+    <td class="{{ 'gn' if d.get('impact_xau',0)>0 else 'rd' if d.get('impact_xau',0)<0 else 'yl' }}">{{ '+利多' if d.get('impact_xau',0)>0 else '-利空' if d.get('impact_xau',0)<0 else '中性' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody></table>
+
+  {# Fed Watch section #}
+  {% if report.fed_signal %}
+  <div style="margin-top:1rem;padding:.8rem;background:#0e1525;border-radius:8px;border:1px solid #1e2d3d">
+    <h4 style="color:#fbbf24;margin-bottom:.5rem">美联储观察</h4>
+
+    {# Fed signal badge #}
+    <p style="font-size:.9rem;margin-bottom:.6rem">
+      信号: <span class="badge {% if report.fed_signal=='HAWKISH' %}short{% elif report.fed_signal=='DOVISH' %}long{% else %}hold{% endif %}">{{ report.fed_signal }}</span>
+      信心 <strong>{{ report.fed_confidence }}%</strong>
+      {% if report.fed_latest_tone %}
+      <span style="margin-left:.5rem;color:#94a3b8">态度: {{ report.fed_latest_tone }}</span>
+      {% endif %}
+    </p>
+
+    {# Hawk/Dov word counts #}
+    <p style="font-size:.82rem;color:#cbd5e1;margin-bottom:.5rem">
+      鹰鸽词统计: 鹰 <span style="color:#f87171">{{ report.fed_hawkish_count }}</span> /
+      鸽 <span style="color:#34d399">{{ report.fed_dovish_count }}</span>
+      {% if report.fed_tone_shift %}
+      | 态度变化: {{ report.fed_tone_shift }}
+      {% endif %}
+    </p>
+
+    {# FOMC statements history #}
+    {% if report.fed_statements %}
+    <div style="margin-top:.5rem;font-size:.8rem">
+      <p style="color:#94a3b8;margin-bottom:.3rem">近期FOMC声明:</p>
+      {% for s in report.fed_statements[:4] %}
+      <div style="padding:.3rem 0;border-bottom:1px solid #1e2d3d">
+        <span style="color:#64748b">{{ s.date }}</span>
+        <span class="badge {% if s.tone|default('NEUTRAL')=='HAWKISH' %}short{% elif s.tone|default('NEUTRAL')=='DOVISH' %}long{% else %}hold{% endif %}" style="margin:0 .3rem">{{ s.tone|default('NEUTRAL') }}</span>
+        <span style="color:#cbd5e1">利率: {{ s.rate_level|default('N/A') }} | 动作: {{ s.action|default('?') }}</span>
+        {% if s.has_dissent %}
+        <span style="color:#fbbf24"> (存在异议)</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Next meeting prediction #}
+    {% if report.fed_next_prediction %}
+    <p style="font-size:.84rem;color:#fbbf24;margin-top:.5rem">
+      下次议息预测: {{ report.fed_next_prediction }}
+    </p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# Dot plot (SEP) comparison #}
+  {% if report.fed_dot_plot_summary %}
+  <div style="margin-top:.8rem;padding:.8rem;background:#0e1525;border-radius:8px;border:1px solid #1e2d3d">
+    <h4 style="color:#a78bfa;margin-bottom:.5rem">点阵图对比 (SEP)</h4>
+    <p style="font-size:.85rem;color:#cbd5e1;line-height:1.6">
+      {{ report.fed_dot_plot_summary }}
+    </p>
+  </div>
+  {% endif %}
+
+  {# Balance sheet card #}
+  {% if report.fed_balance_sheet_summary %}
+  <div style="margin-top:.8rem;padding:.8rem;background:#0e1525;border-radius:8px;border:1px solid #1e2d3d">
+    <h4 style="color:#60a5fa;margin-bottom:.4rem">资产负债表 & 利率</h4>
+    <p style="font-size:.86rem;color:#e2e8f0">{{ report.fed_balance_sheet_summary }}</p>
+    {% if report.fed_funds_summary %}
+    <p style="font-size:.84rem;color:#cbd5e1;margin-top:.3rem">{{ report.fed_funds_summary }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {# Fed reasoning #}
+  {% if report.fed_reasoning %}
+  <details class="toggle" style="margin-top:.8rem">
+    <summary>Fed 分析逻辑</summary>
+    <p style="font-size:.82rem;color:#cbd5e1;margin-top:.3rem;line-height:1.6">{{ report.fed_reasoning | replace('; ', '<br>') | safe }}</p>
+  </details>
+  {% endif %}
+
+</details>
+</div>
+{% endif %}
+
+{# ============================ 7. HISTORY & PnL ============================ #}
+{% if report.performance_summary and report.performance_summary.get('available') %}
+<div class="sec">
+<h3>&sect;6 历史胜率追踪</h3>
+{% set ps = report.performance_summary %}
+{% if 'btc' in ps and ps.btc %}
+<div style="display:flex;gap:1rem;justify-content:center;margin-bottom:.5rem">
+  <div class="pct"><div class="n {{ 'gn' if ps.btc.win_rate>0.5 else 'rd' }}">{{ "%.0f%%"|format(ps.btc.win_rate * 100) }}</div><div class="lbl">BTC ({{ ps.btc.total }} 周)</div></div>
+  {% if 'xau' in ps and ps.xau %}
+  <div class="pct"><div class="n {{ 'gn' if ps.xau.win_rate>0.5 else 'rd' }}">{{ "%.0f%%"|format(ps.xau.win_rate * 100) }}</div><div class="lbl">XAU ({{ ps.xau.total }} 周)</div></div>
+  {% endif %}
+</div>
+{% endif %}
+{% if report.reflection %}
+<p style="font-size:.82rem;color:#cbd5e1">{{ report.reflection | replace('\n', '<br>') | safe }}</p>
+{% endif %}
+</div>
+{% endif %}
+
+{# ============================ 8. REFLECTION & WEIGHTS ============================ #}
+<div class="sec">
+<h3>&sect;7 反思机制 &amp; 权重变化</h3>
+
+{# TA sub-strategy weights #}
+<h4>TA 子策略权重变化</h4>
+<table class="w">
+<thead><tr><th>策略</th><th>上周</th><th>本周</th><th>变化</th></tr></thead>
+<tbody>
+{% for item in ta_rows %}
+<tr>
+  <td>{{ item.cn }}</td>
+  <td>{{ "%.1f"|format(item.last) }}</td>
+  <td>{{ "%.1f"|format(item.curr) }}</td>
+  <td class="{{ item.cls }}">{{ item.fmt }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% if ta_wr is not none %}
+<p style="margin-top:.3rem;font-size:.75rem;color:#94a3b8">近8周TA准确率: {{ "%.0f%%"|format(ta_wr * 100) }}</p>
+{% endif %}
+
+{# Macro weights #}
+<h4 style="margin-top:.8rem">宏观权重变化</h4>
+<table class="w">
+<thead><tr><th>指标</th><th>基准</th><th>当前</th><th>变化</th></tr></thead>
+<tbody>
+{% for item in macro_rows %}
+<tr>
+  <td>{{ item.name }}</td>
+  <td>1.00</td>
+  <td>{{ "%.2f"|format(item.curr) }}</td>
+  <td class="{{ item.cls }}">{{ item.fmt }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+{# Fed weight #}
+<h4 style="margin-top:.8rem">美联储权重变化</h4>
+<div class="fed-card">
+  <p>Fed 权重: <strong>{{ "%.2f"|format(fed_last) }}</strong> &rarr; <strong>{{ "%.2f"|format(fed_curr) }}</strong>
+  <span class="{{ fed_delta_class }}">{{ fed_delta_fmt }}</span></p>
+  {% if fed_accuracy is not none %}
+  <p style="font-size:.82rem;color:#94a3b8">近8周Fed信号准确率: {{ "%.0f%%"|format(fed_accuracy * 100) }}</p>
+  {% endif %}
+</div>
+
+{# TA-Macro split #}
+<div class="fed-card">
+  <p>TA-Macro 融合分割: <strong>TA {{ "%.0f%%"|format(split_ta * 100) }}</strong> / <strong>Macro {{ "%.0f%%"|format(split_macro * 100) }}</strong></p>
+  {% if split_delta_ta is not none %}
+  <p style="font-size:.78rem;color:#94a3b8">偏移: <span class="{{ split_delta_ta_class }}">{{ split_delta_fmt }}</span>，<span class="{{ split_delta_mac_class }}">{{ split_delta_mac_fmt }}</span></p>
+  {% endif %}
+</div>
+</div>
+
+<footer>
+  生成时间: {{ report.analysis_date }} | BTC/XAU 量化分析系统 v1.1
+</footer>
+</div>
+</body>
+</html>
